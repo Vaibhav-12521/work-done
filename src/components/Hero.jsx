@@ -59,27 +59,38 @@ export default function Hero({ targetId }) {
       const lineIndex = (el) => Array.prototype.indexOf.call(el.parentNode.children, el)
       const eyebrow = SplitText.create(cave.querySelector('.cave-eyebrow'), { type: 'words,chars' })
 
-      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out' } })
       tl.fromTo('.cave-flash', { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 0.15)
         .to('.cave-flash', { opacity: 0, scale: 1.8, duration: 1.4, ease: 'power3.out' }, 0.65)
         .from(lines, {
-          yPercent: 70,
+          yPercent: 60,
+          scale: 0.96,
           opacity: 0,
-          filter: 'blur(16px)',
-          duration: 1.7,
+          duration: 1.6,
+          force3D: true,
           delay: (i, el) => lineIndex(el) * 0.14,
         }, 0.45)
         .from(eyebrow.chars, { opacity: 0, duration: 0.05, stagger: { each: 0.018, from: 'random' }, ease: 'none' }, 0.9)
         .from('.scroll-cue', { opacity: 0, y: 14, duration: 1 }, 1.6)
 
+      let go = 0
+      const begin = () => { go = requestAnimationFrame(() => { go = requestAnimationFrame(() => tl.play()) }) }
+      const ready = document.fonts ? document.fonts.ready : Promise.resolve()
+      const cap = setTimeout(begin, 900)
+      ready.then(() => { clearTimeout(cap); begin() })
+
       gsap.timeline({
         scrollTrigger: { trigger: cave, start: 'top top', end: 'bottom top', scrub: 0.6 },
       })
-        .to('.cave-center', { scale: 0.9, yPercent: -14, opacity: 0.15, filter: 'blur(6px)', ease: 'none' }, 0)
+        .to('.cave-center', { scale: 0.9, yPercent: -14, opacity: 0.15, ease: 'none', force3D: true }, 0)
         .fromTo('.cave-mouth', { opacity: 0, scaleY: 0.25 }, { opacity: 1, scaleY: 1, ease: 'power1.in' }, 0)
         .to('.scroll-cue', { opacity: 0, ease: 'none', duration: 0.3 }, 0)
 
-      return () => eyebrow.revert()
+      return () => {
+        clearTimeout(cap)
+        cancelAnimationFrame(go)
+        eyebrow.revert()
+      }
     })
   }, { scope: caveRef })
 
@@ -135,7 +146,7 @@ export default function Hero({ targetId }) {
         window.scrollTo(0, to)
         return
       }
-      if (scrollToEl(target, { duration: 1.7 })) return
+      if (scrollToEl(target, { duration: 1.4 })) return
       const dur = 1250
       const t0 = performance.now()
       const step = (now) => {
@@ -199,7 +210,7 @@ export default function Hero({ targetId }) {
       cs.setProperty('--ton', on.toFixed(3))
       cs.setProperty('--pi', pi.toFixed(3))
       cs.setProperty('--sa', `${Math.atan2(dy, dx)}rad`)
-      cs.setProperty('--blen', `${len}px`)
+      cs.setProperty('--bscale', (len / 1000).toFixed(4))
       cave.dataset.cursor = sf < 0.55 || !fine ? 'default' : 'torch'
 
       const hs = h1.style

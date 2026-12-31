@@ -94,20 +94,17 @@ export default function useSiteMotion(scope) {
         start: 'top 90%',
         once: true,
         onEnter: (batch) => {
+          batch.forEach((c) => c.classList.add('is-revealing'))
+          gsap.delayedCall(1.9 + batch.length * 0.1, () => batch.forEach((c) => c.classList.remove('is-revealing')))
           gsap.fromTo(
             batch,
-            { opacity: 0, y: 90, rotateX: 10, transformPerspective: 1100, transformOrigin: '50% 0%' },
-            { opacity: 1, y: 0, rotateX: 0, duration: 1.3, ease: 'expo.out', stagger: 0.1, clearProps: 'transform,transformPerspective,transformOrigin' },
-          )
-          gsap.fromTo(
-            batch.map((c) => c.querySelector('.cover')),
-            { clipPath: 'inset(14% 8% 14% 8% round 14px)' },
-            { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.4, ease: 'expo.out', stagger: 0.1, clearProps: 'clipPath' },
+            { opacity: 0, y: 70, rotateX: 8, transformPerspective: 1100, transformOrigin: '50% 0%' },
+            { opacity: 1, y: 0, rotateX: 0, duration: 1.2, force3D: true, ease: 'expo.out', stagger: 0.1, clearProps: 'transform,transformPerspective,transformOrigin' },
           )
           gsap.fromTo(
             batch.map((c) => c.querySelector('.cover img, .cover .art svg')),
-            { scale: 1.28 },
-            { scale: 1, duration: 1.8, ease: 'expo.out', stagger: 0.1, clearProps: 'scale,transform' },
+            { scale: 1.18 },
+            { scale: 1, duration: 1.6, force3D: true, ease: 'expo.out', stagger: 0.1, clearProps: 'scale,transform' },
           )
         },
       })
@@ -119,7 +116,7 @@ export default function useSiteMotion(scope) {
         tl.from(cell, { opacity: 0, y: 26, duration: 1, ease: 'expo.out' }, i * 0.1)
         if (Number.isFinite(end) && end > 0) {
           const counter = { v: 0 }
-          tl.to(counter, { v: end, duration: 1.4, ease: 'power3.out', snap: { v: 1 }, onUpdate: () => { dt.textContent = String(counter.v) } }, i * 0.1)
+          tl.to(counter, { v: end, duration: 1.4, ease: 'power3.out', snap: { v: 1 }, onUpdate: () => { const t = String(counter.v); if (dt.firstChild?.nodeValue !== t) dt.firstChild.nodeValue = t } }, i * 0.1)
         }
       })
 

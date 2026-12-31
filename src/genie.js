@@ -177,7 +177,7 @@ function capture(win) {
 }
 
 export function watchSnapshots(dialog) {
-  if (prefersReduced()) return () => {}
+  if (prefersReduced() || !dialog.classList.contains('win-collab')) return () => {}
   const { win } = parts(dialog)
   const state = { img: null, version: 0, timer: 0, busy: false, dead: false }
   shots.set(dialog, state)
@@ -209,12 +209,12 @@ export function watchSnapshots(dialog) {
   const stale = () => {
     state.version++
     state.img = null
-    schedule(380)
+    schedule(700)
   }
 
   const content = win.querySelector('.mac-content')
   const mo = new MutationObserver(stale)
-  mo.observe(win, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'class', 'value'] })
+  mo.observe(win, { subtree: true, childList: true, characterData: true })
   const ro = new ResizeObserver(stale)
   ro.observe(win)
   content?.addEventListener('scroll', stale, { passive: true })

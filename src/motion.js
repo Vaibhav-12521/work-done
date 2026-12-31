@@ -14,7 +14,7 @@ export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: r
 
 export function startSmoothScroll() {
   if (lenis || reducedMotion()) return () => {}
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.95 })
+  lenis = new Lenis({ lerp: 0.13, smoothWheel: true, wheelMultiplier: 1 })
   lenis.on('scroll', ScrollTrigger.update)
   const tick = (time) => lenis?.raf(time * 1000)
   gsap.ticker.add(tick)
@@ -43,7 +43,7 @@ export function scrollToEl(el, { duration = 1.6, onComplete } = {}) {
     lenis.scrollTo(el, {
       duration,
       easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
-      lock: true,
+      lock: false,
       onComplete,
     })
     return true

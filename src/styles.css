@@ -79,7 +79,7 @@ a {
   --ton: 0;
   --pi: 0;
   --sa: 0rad;
-  --blen: 0px;
+  --bscale: 0;
   --scx: 50%;
   --scy: 50%;
   --bp-line: #6cb4ff;
@@ -197,11 +197,25 @@ a {
   will-change: transform;
 }
 
+.cave-bp > *,
+.cave-flash,
+.cave-mouth,
+.cave-grain {
+  --tx: 0px;
+  --ty: 0px;
+  --ton: 0;
+  --pi: 0;
+  --sa: 0rad;
+  --bscale: 0;
+  --hx: 0px;
+  --hy: 0px;
+}
+
 .beam {
-  width: var(--blen);
+  width: 1000px;
   height: 70px;
   margin-top: -35px;
-  transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--sa));
+  transform: translate3d(var(--tx), var(--ty), 0) rotate(var(--sa)) scaleX(var(--bscale));
   transform-origin: 0 50%;
   background: linear-gradient(90deg, transparent 0, rgb(255 244 228 / 0.08) 55%, rgb(255 250 240 / 0.22) 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 46%, #000 54%, transparent 100%);
@@ -1095,6 +1109,19 @@ a {
   box-shadow: 0 1px 2px rgb(20 18 14 / 0.04);
   transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
   transition: transform 260ms var(--e-out), box-shadow 380ms var(--e-out), border-color 250ms ease;
+}
+
+.card.is-revealing,
+.card.is-revealing .cover img,
+.card.is-revealing .cover .art svg {
+  transition: none !important;
+  will-change: transform, opacity;
+}
+
+.cave[data-torch='off'] *,
+.cave[data-torch='off'] *::before,
+.cave[data-torch='off'] *::after {
+  animation-play-state: paused !important;
 }
 
 .card::after {
