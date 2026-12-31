@@ -1,6 +1,6 @@
 ﻿# vaibhav-site
 
-Portfolio for Vaibhav Singh. React and Vite, no animation libraries.
+Portfolio for Vaibhav Singh. React and Vite, with GSAP, Lenis and modern-screenshot for motion.
 
 ```
 npm install

@@ -1,4 +1,7 @@
+import { useEffect, useRef } from 'react'
 import Hero from './components/Hero'
+import { startSmoothScroll } from './motion'
+import useSiteMotion from './useSiteMotion'
 import Work from './components/Work'
 import CollabPill, { Spark } from './components/Collab'
 import { PERSON, SKILLS } from './data'
@@ -96,11 +99,15 @@ function Contact() {
 }
 
 export default function App() {
+  const litRef = useRef(null)
+  useEffect(() => startSmoothScroll(), [])
+  useSiteMotion(litRef)
+
   return (
     <>
       <a className="skip" href="#work">Skip to work</a>
       <Hero targetId="lit" />
-      <div id="lit" className="lit">
+      <div id="lit" className="lit" ref={litRef}>
         <Header />
         <main>
           <Work />
@@ -109,7 +116,7 @@ export default function App() {
         </main>
         <footer className="foot">
           <span>© 2026 Vaibhav Singh</span>
-          <span>Built by hand with React. No animation libraries.</span>
+          <span>Built with React, GSAP and Lenis.</span>
         </footer>
       </div>
     </>

@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { useGSAP } from '@gsap/react'
 import Blueprint from './Blueprint'
+import { gsap, SplitText, scrollToEl } from '../motion'
 
 const CHANNELS = [
   { c: '#ffb547', k: 0.3 },
@@ -48,6 +50,38 @@ export default function Hero({ targetId }) {
   const headRef = useRef(null)
   const flareRefs = useRef([])
   const causticRefs = useRef([])
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const cave = caveRef.current
+      const lines = gsap.utils.toArray(cave.querySelectorAll('.pl'))
+      const lineIndex = (el) => Array.prototype.indexOf.call(el.parentNode.children, el)
+      const eyebrow = SplitText.create(cave.querySelector('.cave-eyebrow'), { type: 'words,chars' })
+
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } })
+      tl.fromTo('.cave-flash', { opacity: 0, scale: 0.15 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'power2.out' }, 0.15)
+        .to('.cave-flash', { opacity: 0, scale: 1.8, duration: 1.4, ease: 'power3.out' }, 0.65)
+        .from(lines, {
+          yPercent: 70,
+          opacity: 0,
+          filter: 'blur(16px)',
+          duration: 1.7,
+          delay: (i, el) => lineIndex(el) * 0.14,
+        }, 0.45)
+        .from(eyebrow.chars, { opacity: 0, duration: 0.05, stagger: { each: 0.018, from: 'random' }, ease: 'none' }, 0.9)
+        .from('.scroll-cue', { opacity: 0, y: 14, duration: 1 }, 1.6)
+
+      gsap.timeline({
+        scrollTrigger: { trigger: cave, start: 'top top', end: 'bottom top', scrub: 0.6 },
+      })
+        .to('.cave-center', { scale: 0.9, yPercent: -14, opacity: 0.15, filter: 'blur(6px)', ease: 'none' }, 0)
+        .fromTo('.cave-mouth', { opacity: 0, scaleY: 0.25 }, { opacity: 1, scaleY: 1, ease: 'power1.in' }, 0)
+        .to('.scroll-cue', { opacity: 0, ease: 'none', duration: 0.3 }, 0)
+
+      return () => eyebrow.revert()
+    })
+  }, { scope: caveRef })
 
   useEffect(() => {
     const cave = caveRef.current
@@ -101,6 +135,7 @@ export default function Hero({ targetId }) {
         window.scrollTo(0, to)
         return
       }
+      if (scrollToEl(target, { duration: 1.7 })) return
       const dur = 1250
       const t0 = performance.now()
       const step = (now) => {
@@ -274,6 +309,8 @@ export default function Hero({ targetId }) {
       {FLARES.map((f, i) => (
         <span key={i} className={`flare flare-${i}`} style={{ width: f.s, height: f.s }} ref={(el) => { flareRefs.current[i] = el }} aria-hidden="true" />
       ))}
+      <div className="cave-flash" aria-hidden="true" />
+      <div className="cave-mouth" aria-hidden="true" />
       <div className="cave-grain" aria-hidden="true" />
 
       <button type="button" className="scroll-cue" onClick={() => caveRef.current?.descend?.()}>

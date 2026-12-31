@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { genieClose, genieOpen, toggleZoom } from '../genie'
+import { genieClose, genieOpen, toggleZoom, watchSnapshots } from '../genie'
+import { pauseScroll, resumeScroll } from '../motion'
 
 function Glyph({ d }) {
   return (
@@ -31,7 +32,13 @@ export default function MacWindow({
   const originRef = useRef(origin)
 
   useLayoutEffect(() => {
+    pauseScroll()
     genieOpen(dialogRef.current, originRef.current)
+    const unwatch = watchSnapshots(dialogRef.current)
+    return () => {
+      unwatch()
+      if (!document.querySelector('dialog.mac[open]')) resumeScroll()
+    }
   }, [])
 
   const close = useCallback(async () => {
@@ -53,6 +60,7 @@ export default function MacWindow({
     <dialog
       ref={dialogRef}
       className={`mac ${className}`}
+      data-lenis-prevent
       aria-label={labelledBy ? undefined : ariaLabel || title}
       aria-labelledby={labelledBy}
       onCancel={(e) => { if (e.target !== dialogRef.current) return; e.preventDefault(); close() }}
